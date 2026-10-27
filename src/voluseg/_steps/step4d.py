@@ -14,6 +14,26 @@ from scipy import linalg
 from skimage import measure
 from voluseg._tools.sparseness_projection import sparseness_projection
 
+# optional GPU backend: set VOLUSEG_GPU=1 to run the factorization on CuPy
+if os.environ.get("VOLUSEG_GPU") == "1":
+    import cupy as xp
+else:
+    xp = np
+
+
+def _asnumpy(a):
+    return a if xp is np else xp.asnumpy(a)
+
+
+def _lstsq(a, b):
+    # scipy's finite check raises on NaN/inf, which drives the step-4 retry
+    # (see NOTE below); cupy.linalg.lstsq does not check, so reproduce it
+    if xp is np:
+        return linalg.lstsq(a, b)[0]
+    if not bool(xp.isfinite(a).all()) or not bool(xp.isfinite(b).all()):
+        raise ValueError("array must not contain infs or NaNs")
+    return xp.linalg.lstsq(a, b, rcond=None)[0]
+
 
 def nnmf_sparse(
     V0: np.ndarray,
@@ -73,13 +93,14 @@ def nnmf_sparse(
     V0 *= timeseries_mean / V0.mean(1)[:, None]  # normalize voxel timeseries
 
     if timepoints is not None:
-        V = V0[:, timepoints].astype(float)  # copy input signal
+        V = xp.asarray(V0[:, timepoints].astype(float))  # copy input signal
     else:
-        V = V0.astype(float)  # copy input signal
+        V = xp.asarray(V0.astype(float))  # copy input signal
 
     XYZ = XYZ0.astype(int)
-    W = W0.astype(float)
+    W = xp.asarray(W0.astype(float))
     B = B0.astype(bool)
+    notB = xp.asarray(np.logical_not(B))
     S = S0.copy()
 
     # get dimensions
@@ -87,20 +108,21 @@ def nnmf_sparse(
     n_, c = W.shape
     assert n_ == n
 
-    H = np.zeros((c, t))  # zero timeseries array
+    H = xp.zeros((c, t))  # zero timeseries array
     dnorm_prev = np.full(2, np.inf)  # last two d-norms
     for ii in range(maxiter):
         # save current states
         H_ = H.copy()
 
         # Alternate least squares with regularization
-        H = np.maximum(linalg.lstsq(W, V)[0], 0)
+        H = xp.maximum(_lstsq(W, V), 0)
         H *= timeseries_mean / H.mean(1)[:, None]  # normalize component timeseries
 
-        W = np.maximum(linalg.lstsq(V.T, H.T)[0], 0)
-        W[np.logical_not(B)] = 0  # restrict component boundaries
+        W = xp.maximum(_lstsq(V.T, H.T), 0)
+        W[notB] = 0  # restrict component boundaries
         for ci in range(c):
-            W_ci = W[B[:, ci], ci]
+            bci = xp.asarray(B[:, ci])
+            W_ci = _asnumpy(W[bci, ci])
             if np.any(W_ci) and (S[ci] > 0):
                 # get relative dimensions of component
                 XYZ_ci = XYZ[B[:, ci]] - XYZ[B[:, ci]].min(0)
@@ -118,11 +140,11 @@ def nnmf_sparse(
                     lci_mode = lci_mode[0]
                 W_ci[L_ci[tuple(zip(*XYZ_ci))] != lci_mode] = 0
 
-                W[B[:, ci], ci] = W_ci
+                W[bci, ci] = xp.asarray(W_ci)
 
         # Get norm of difference and check for convergence
-        dnorm = np.sqrt(np.mean(np.square(V - W.dot(H)))) / timeseries_mean
-        diffh = np.sqrt(np.mean(np.square(H - H_))) / timeseries_mean
+        dnorm = float(xp.sqrt(xp.mean(xp.square(V - W.dot(H)))) / timeseries_mean)
+        diffh = float(xp.sqrt(xp.mean(xp.square(H - H_))) / timeseries_mean)
         if ((dnorm_prev.max(0) - dnorm) < tolfun) & (diffh < tolfun):
             if ii >= miniter:
                 break
@@ -133,7 +155,7 @@ def nnmf_sparse(
             print((ii, dnorm, diffh))
 
     # Perform final regression on full input timeseries
-    H = np.maximum(linalg.lstsq(W, V0)[0], 0)
+    H = xp.maximum(_lstsq(W, xp.asarray(V0)), 0)
     H *= timeseries_mean / H.mean(1)[:, None]  # normalize component timeseries
 
-    return (W, H, dnorm)
+    return (_asnumpy(W), _asnumpy(H), dnorm)
