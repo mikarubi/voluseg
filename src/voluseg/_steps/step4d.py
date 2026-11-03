@@ -25,6 +25,18 @@ def _asnumpy(a):
     return a if xp is np else xp.asnumpy(a)
 
 
+_N_GPU = None
+
+
+def _select_device():
+    # wiring for multi-GPU nodes (compvolu, Nov 2026): dask runs one worker process per block; pin each process to one of
+    # the node's GPUs, round-robin by pid, so 64 workers share 8 A100s instead of all landing on device 0
+    global _N_GPU
+    if _N_GPU is None:
+        _N_GPU = xp.cuda.runtime.getDeviceCount()
+    xp.cuda.Device(os.getpid() % _N_GPU).use()
+
+
 def _lstsq(a, b):
     # scipy's finite check raises on NaN/inf, which drives the step-4 retry
     # (see NOTE below); cupy.linalg.lstsq does not check, so reproduce it
@@ -88,6 +100,9 @@ def nnmf_sparse(
     # cells) - an adaptive model-order selection that keeps detected cells
     # conservative. Guarding these divisions disables that mechanism and
     # inflates cell counts.
+
+    if xp is not np:
+        _select_device()
 
     # CAUTION: variable is modified in-place to save memory
     V0 *= timeseries_mean / V0.mean(1)[:, None]  # normalize voxel timeseries
@@ -158,4 +173,8 @@ def nnmf_sparse(
     H = xp.maximum(_lstsq(W, xp.asarray(V0)), 0)
     H *= timeseries_mean / H.mean(1)[:, None]  # normalize component timeseries
 
-    return (_asnumpy(W), _asnumpy(H), dnorm)
+    result = (_asnumpy(W), _asnumpy(H), dnorm)
+    if xp is not np:
+        del V, W, H, H_, notB  # release this block's device memory to the other workers sharing the GPU
+        xp.get_default_memory_pool().free_all_blocks()
+    return result

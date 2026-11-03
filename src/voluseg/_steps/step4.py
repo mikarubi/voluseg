@@ -224,6 +224,17 @@ def detect_cells(parameters: dict) -> None:
                         ix = cell_weights_valid[:, ci] > 0
                         xyzi = voxel_xyz_valid[ix]
                         wi = cell_weights_valid[ix, ci]
+                        if not ix.any():
+                            # Degenerate component: NMF left it with no support. Without this
+                            # guard, tuple(zip(*xyzi)) == () and bvolume_mean.vindex[()] selects
+                            # the WHOLE volume, so `wi * ...` raises
+                            #   "operands could not be broadcast together with shapes (0,) (lx,ly,lz)"
+                            # and kills the block (seen on ZAPBench block 0 / voluseg block 105).
+                            # Write an empty cell so /cell/ indices stay contiguous for step 5.
+                            file_handle["/cell/%05d/xyz" % (ci)] = np.zeros((0, 3), dtype=voxel_xyz_valid.dtype)
+                            file_handle["/cell/%05d/weights" % (ci)] = np.zeros(0, dtype=cell_weights_valid.dtype)
+                            file_handle["/cell/%05d/timeseries" % (ci)] = np.zeros_like(cell_timeseries_valid[ci])
+                            continue
                         bi = np.sum(
                             wi * bvolume_mean.vindex[tuple(zip(*xyzi))].compute()
                         ) / np.sum(wi)
