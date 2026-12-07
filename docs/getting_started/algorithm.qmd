@@ -8,9 +8,9 @@ title: Algorithm
 
 ### 1. Preprocessing
 
-- Rigid-body registration of all volumes to the average brain using ANTs 2.1.0.
+- Rigid-body registration of all volumes to the middle volume of the recording using ANTsPy.
 - Construction of an intensity-based brain mask.
-- Division of the entire brain volume into ~1000 slightly overlapping 3D blocks to ensure boundary coverage.
+- Division of the entire brain volume into slightly overlapping 3D blocks to ensure boundary coverage.
   
 ### 2. Block-wise Factorization
 
@@ -20,7 +20,7 @@ Each block is processed in parallel using the [Dask cluster](https://docs.dask.o
 
 $$
 V_{n \times t} \approx W_{n \times c} H_{c \times t} + X_{n \times 1} I_{1 \times t}
-$$
+$$ {#eq-nmf}
 
 where:
 - $V$: full spatiotemporal fluorescence matrix for each block
@@ -28,7 +28,7 @@ where:
 - $H$: time series of segmented cells
 - $X$ and $I$: background signal
 
-The number of cells per block was initialized to 100 based on spatial packing assumptions and iteratively reduced by a factor of 0.95 until the matrix factorization converged without rank deficiency.
+The number of cells per block was initialized from the number of local intensity peaks and the expected number of voxels per cell, and iteratively reduced in steps of 5% of its initial value until the matrix factorization converged without rank deficiency.
 
 ### 3. Initialization
 
@@ -47,17 +47,17 @@ The number of cells per block was initialized to 100 based on spatial packing as
 
 #### 5.1 Spatial Constraints
 
-- Each cell is restricted to its largest connected component within a static sphere of radius $12 \mu m$, centered at the local-intensity peak.
+- Each cell is restricted to its largest connected component within a static sphere of radius `diam_cell`, centered at the local-intensity peak.
 
 #### 5.2 Soft Sparseness Constraint
 
 To encourage interpretable and compact spatial maps, Hoyer's sparseness measure is applied:
 
 $$
-\text{sparseness}(W_i) = \frac{\sqrt{n} - \frac{\sum_j |W_{ij}|}{\sqrt{\sum_j |W_{i}^2}|}}{\sqrt{n} - 1}
+\text{sparseness}(W_i) = \frac{\sqrt{n} - \frac{\sum_j |W_{ij}|}{\sqrt{\sum_j W_{ij}^2}}}{\sqrt{n} - 1}
 $$
 
-The sparseness is required to be at least equal to that of a binary sphere with a $6 \mu m$ diameter.
+The sparseness is required to be at least equal to that of a binary sphere with a `diam_cell` diameter.
 
 > Note: These constraints are not applied to the background signal.
 

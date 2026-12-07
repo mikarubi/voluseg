@@ -5,6 +5,8 @@ project:
 website:
   title: "Voluseg"
   description: "Pipeline for volumetric cell segmentation of calcium imaging data"
+  site-url: https://mikarubi.github.io/voluseg/
+  open-graph: true
   navbar:
     right:
       - icon: github
@@ -15,18 +17,13 @@ website:
     search: true
     contents:
       - index.qmd
-      - section: "Getting started"
-        contents:
-          - getting_started/installation.qmd
-          - getting_started/running.qmd
-          - getting_started/running_container.qmd
-          - getting_started/running_dandihub.qmd
-          - getting_started/iac_aws_batch.qmd
-          - getting_started/parameters.qmd
-          - getting_started/algorithm.qmd
-          - getting_started/output.qmd
+      - getting_started/installation.qmd
+      - getting_started/running.qmd
+      - getting_started/running_container.qmd
+      - getting_started/parameters.qmd
+      - getting_started/output.qmd
       - dask_configuration.md
-      - faq.qmd
+      - getting_started/algorithm.qmd
       - text: "API Reference"
         href: reference/index.qmd
 

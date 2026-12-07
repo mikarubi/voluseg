@@ -12,7 +12,8 @@ keywords = ["voluseg", "volumetric segmentation", "calcium imaging"]
 voluseg = "voluseg.cli:app"
 
 [project.urls]
-homepage = "https://github.com/mikarubi/voluseg"
+homepage = "https://mikarubi.github.io/voluseg/"
+documentation = "https://mikarubi.github.io/voluseg/"
 repository = "https://github.com/mikarubi/voluseg"
 
 [build-system]

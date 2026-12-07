@@ -1,58 +1,70 @@
+# Running on AWS Batch
 
-# Welcome to your CDK Python project!
+Here we provide instructions for setting up your Voluseg service to run jobs in AWS Batch. First you will need to provision the base AWS Batch infrastructure using CDK. This includes IAM roles, VPC, Security Group, Batch Compute Environments and Batch Job Queues.
 
-This is a blank project for CDK development with Python.
+## Prerequisites
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+- Python >= 3.11
+- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- [AWS CDK Toolkit](https://docs.aws.amazon.com/cdk/latest/guide/cli.html)
+- Set up your AWS credentials, either by [configuring the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html) or by [setting environment variables](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html).
 
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
 
-To manually create a virtualenv on MacOS and Linux:
+## Step 1. Provision base Batch infrastructure with CDK
 
+AWS CDK is a very convenient tool, it helps automate the provisioning of AWS infrastructure and organizes all created resources in a CloudFormation stack, which can be easily updated or deleted.
+
+Follow these steps if you're running the Voluseg CDK stack for the first time:
+
+1. go to `cloned_voluseg_repo_path/iac/aws_batch` directory.
+2. run `pip install -r requirements.txt` to install the required Python packages.
+3. run `cdk bootstrap` to set up the CDK deployment infrastructure (CKDToolkit) in your AWS account. This only needs to be done once.
+4. run `cdk deploy` to deploy the stack to your default AWS account/region.
+5. you will be prompted to confirm the deployment. Review the changes, then type `y` and hit enter.
+
+If deployment is successful, you will be able to see the stacks in the CloudFormation page in AWS console.
+
+Other useful CDK commands:
+
+- `cdk ls` - list all stacks in the app.
+- `cdk synth` to synthesize the CloudFormation template without deploying it.
+- `cdk diff` - compare deployed stack with current state.
+- `cdk destroy` - destroy the stack.
+- `cdk docs` - open CDK documentation.
+
+This deployment will create the following AWS resources in your account:
+
+- IAM roles:
+    - Batch service role
+    - ECS instance role
+    - Batch jobs access role
+- VPC
+- Security group
+- EC2 Launch template
+- Batch Compute environment
+- Batch Job queue
+- Batch Job definition
+- S3 bucket
+
+
+## Step 2. Submit jobs to AWS Batch
+
+Voluseg provides an utility function to submit jobs to AWS Batch. You can use this function to submit jobs from your local machine. You must provide the url of the remote file stored in S3, plus any other voluseg arguments you want to pass to the job. Example:
+
+```python
+from voluseg._tools.aws import run_job_in_aws_batch
+
+r = run_job_in_aws_batch(
+    job_name_prefix="my-voluseg-job",
+    voluseg_kwargs={
+        "dir_input": "https://dandi-api-staging-dandisets.s3.amazonaws.com/blobs/6b0/7b0/6b07b076-e4f2-4123-b8e5-08cec3e72aeb",
+        "timepoints": 2000,
+    },
+    aws_local_profile="default",  # optional - if not provided, the default profile will be used
+)
+print(r)
 ```
-$ python3 -m venv .venv
-```
 
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
+Once submitted, you can monitor the job status in the AWS Batch console.
 
-```
-$ source .venv/bin/activate
-```
-
-If you are a Windows platform, you would activate the virtualenv like this:
-
-```
-% .venv\Scripts\activate.bat
-```
-
-Once the virtualenv is activated, you can install the required dependencies.
-
-```
-$ pip install -r requirements.txt
-```
-
-At this point you can now synthesize the CloudFormation template for this code.
-
-```
-$ cdk synth
-```
-
-To add additional dependencies, for example other CDK libraries, just add
-them to your `setup.py` file and rerun the `pip install -r requirements.txt`
-command.
-
-## Useful commands
-
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
-
-Enjoy!
+The results of the job will be stored in the S3 bucket created by the CDK stack. You can access the results by navigating to the S3 bucket in the AWS console.

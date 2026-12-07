@@ -55,10 +55,10 @@ client = voluseg.configure_dask_from_parameters(parameters)
 # Use environment variables
 export VOLUSEG_DASK_N_WORKERS=4
 export VOLUSEG_DASK_MEMORY_LIMIT="4GB"
-python -m app.app run-pipeline
+voluseg
 
 # Or use command line options
-python -m app.app run-pipeline --dask-n-workers 4 --dask-memory-limit "4GB"
+voluseg --dask-n-workers 4 --dask-memory-limit "4GB"
 ```
 
 ## Configuration Options
@@ -134,51 +134,6 @@ http://localhost:8787
 ```python
 import voluseg
 voluseg.print_dask_info()
-```
-
-## Best Practices
-
-### 1. Memory Management
-- Set `memory_limit` based on your data size
-- Monitor memory usage in the dashboard
-- Use `distributed.worker.memory.target` for fine-tuning
-
-### 2. Worker Configuration
-- For CPU-intensive tasks: `n_cores_per_worker = 1`
-- For I/O-intensive tasks: `n_cores_per_worker > 1`
-- Balance workers vs cores per worker
-
-### 3. Cluster Selection
-- **Local**: Good for development and small datasets
-- **SLURM/PBS/SGE**: For HPC environments with large datasets
-
-### 4. Performance Tuning
-```python
-# For large datasets
-parameters['dask_config'] = {
-    'n_workers': 8,
-    'n_cores_per_worker': 1,
-    'memory_limit': '8GB',
-    'cluster_type': 'local'
-}
-
-# For memory-intensive tasks
-parameters['dask_config'] = {
-    'n_workers': 4,
-    'n_cores_per_worker': 2,
-    'memory_limit': '16GB',
-    'cluster_type': 'local'
-}
-```
-
-### Debugging
-```python
-# Get detailed configuration info
-config_info = client.get_config_info()
-print(config_info)
-
-# Check worker status
-print(client.scheduler_info()['workers'])
 ```
 
 ## Examples

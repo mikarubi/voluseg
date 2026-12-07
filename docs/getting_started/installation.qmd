@@ -15,8 +15,8 @@ It is recommended to install Voluseg in a separate environment, using [Anaconda]
 
 
 ### Install with pip
-```python
-pip install voluseg
+```bash
+pip install git+https://github.com/mikarubi/voluseg.git
 ```
 
 

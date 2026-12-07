@@ -54,7 +54,7 @@ voluseg.step1_process_volumes(parameters)
 ```
 
 
-#### Step 2. Align volumes
+### Step 2. Align volumes
 In the second step, the volumes are aligned to a reference volume. This step will generate ANTs transform files (.mat).
 
 ```python

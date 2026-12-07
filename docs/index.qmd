@@ -2,5 +2,74 @@
 title: Voluseg
 ---
 
-🌟 Welcome to Voluseg, an open-source tool providing a pipeline for automatic volumetric cell segmentation from calcium imaging recordings.
+Voluseg is an open-source pipeline for volumetric cell segmentation from calcium imaging recordings.
 
+## Installation
+
+Use pip to install:
+```sh
+pip install git+https://github.com/mikarubi/voluseg.git
+```
+
+## Quick start
+
+```python
+# set up
+import pprint
+import voluseg
+
+# Download sample data
+voluseg._tools.download_sample_data("/path/to/input/")
+
+# set and save parameters
+filename_parameters = voluseg.step0_define_parameters(
+	 dir_input='/path/to/input/downloaded_data/',
+	 dir_output='/path/to/output/directory/',
+	 registration='high',
+	 diam_cell=5.0,
+	 f_volume=2.0
+)
+
+# load and print parameters
+parameters = voluseg.load_parameters(filename_parameters)
+
+# Configure Dask for parallel processing (optional)
+parameters["dask_config"] = {
+    "n_workers": 1,  # Reduce workers
+    "n_cores_per_worker": 2,  # Increase cores per worker
+    "memory_limit": "4GB",  # Increase memory limit
+    "cluster_type": "local"
+}
+
+# Configure Dask and get client
+client = voluseg.configure_dask_from_parameters(parameters)
+print(f"Dask dashboard available at: {client.dashboard_link}")
+
+pprint.pprint(parameters)
+
+print("process volumes.")
+voluseg.step1_process_volumes(parameters)
+
+print("align volumes.")
+voluseg.step2_align_volumes(parameters)
+
+print("mask volumes.")
+voluseg.step3_mask_volumes(parameters)
+
+print("detect cells.")
+voluseg.step4_detect_cells(parameters)
+
+print("clean cells.")
+voluseg.step5_clean_cells(parameters)
+
+# Close Dask client
+client.close()
+```
+
+The final output is in the file `cells0_clean.hdf5` in the output directory.
+
+## Run from Docker Container
+
+Instructions [here](getting_started/running_container.qmd).
+
+Contact: Mika Rubinov, `mika.rubinov at vanderbilt.edu`
