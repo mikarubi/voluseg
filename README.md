@@ -2,7 +2,7 @@
 
 Contact: Mika Rubinov, `mika.rubinov at vanderbilt.edu`
 
-Documentation: <https://mikarubi.github.io/voluseg/>
+Documentation: <https://voluseg.rubinovlab.net/>
 
 ## Run from Docker Container
 

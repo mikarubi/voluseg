@@ -5,7 +5,7 @@ project:
 website:
   title: "Voluseg"
   description: "Pipeline for volumetric cell segmentation of calcium imaging data"
-  site-url: https://mikarubi.github.io/voluseg/
+  site-url: https://voluseg.rubinovlab.net/
   open-graph: true
   navbar:
     right:
