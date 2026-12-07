@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/installation.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/installation.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/running_container.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/running_container.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/parameters.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/parameters.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/index.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/index.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/load_parameters.html</loc>
-    <lastmod>2026-12-07T05:22:01.309Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/load_parameters.html</loc>
+    <lastmod>2026-12-07T05:39:49.380Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step5_clean_cells.html</loc>
-    <lastmod>2026-12-07T05:22:01.307Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step5_clean_cells.html</loc>
+    <lastmod>2026-12-07T05:39:49.378Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step2_align_volumes.html</loc>
-    <lastmod>2026-12-07T05:22:01.302Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step2_align_volumes.html</loc>
+    <lastmod>2026-12-07T05:39:49.375Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step1_process_volumes.html</loc>
-    <lastmod>2026-12-07T05:22:01.300Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step1_process_volumes.html</loc>
+    <lastmod>2026-12-07T05:39:49.373Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step0_define_parameters.html</loc>
-    <lastmod>2026-12-07T05:22:01.296Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step0_define_parameters.html</loc>
+    <lastmod>2026-12-07T05:39:49.370Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/save_parameters.html</loc>
-    <lastmod>2026-12-07T05:22:01.311Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/save_parameters.html</loc>
+    <lastmod>2026-12-07T05:39:49.381Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step3_mask_volumes.html</loc>
-    <lastmod>2026-12-07T05:22:01.303Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step3_mask_volumes.html</loc>
+    <lastmod>2026-12-07T05:39:49.376Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/step4_detect_cells.html</loc>
-    <lastmod>2026-12-07T05:22:01.305Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/step4_detect_cells.html</loc>
+    <lastmod>2026-12-07T05:39:49.377Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/reference/index.html</loc>
-    <lastmod>2026-12-07T05:22:01.277Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/reference/index.html</loc>
+    <lastmod>2026-12-07T05:39:49.357Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/dask_configuration.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/dask_configuration.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/running.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/running.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/output.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/output.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
   <url>
-    <loc>https://mikarubi.github.io/voluseg/getting_started/algorithm.html</loc>
-    <lastmod>2026-12-07T05:21:02.565Z</lastmod>
+    <loc>https://voluseg.rubinovlab.net/getting_started/algorithm.html</loc>
+    <lastmod>2026-12-07T05:39:01.775Z</lastmod>
   </url>
 </urlset>
